@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Frases | Nuestro Espacio 💙</title>
+  <meta name="description" content="Frases para sonreír todos los días. Carga nuevas frases y guarda tus favoritas en nuestro espacio." />
+  <meta name="theme-color" content="#0b5cff" />
+
+  <!-- Fonts (optimizado) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" referrerpolicy="no-referrer" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- Skip link -->
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="navbar">
+    <nav class="container nav-wrapper" aria-label="Navegación principal">
+      <a class="brand" href="Index.html" aria-label="Ir a Inicio">
+        <span class="brand-icon" role="img" aria-label="corazón">💙</span>
+        <span class="brand-text">Nuestro Espacio</span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+        aria-label="Abrir menú"
+      >
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </button>
+
+      <ul id="nav-menu" class="nav-menu">
+        <li><a href="Index.html">Inicio</a></li>
+        <li><a href="textos.html">Textos</a></li>
+        <li><a href="frases.html" class="active" aria-current="page">Frases</a></li>
+        <li><a href="metas.html">Metas</a></li>
+        <li><a href="sueños.html">Sueños</a></li>
+        <li><a href="calendario-.html">Calendario</a></li>
+        <li><a href="agenda.html">Agenda</a></li>
+        <li><a href="juegos/3_raya.html">Juegos</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="contenido" class="container section" role="main">
+    <header class="section-title-wrap">
+      <h1>
+        <i class="fas fa-quote-left" aria-hidden="true"></i>
+        Frases
+      </h1>
+      <p>Para sonreír todos los días.</p>
+    </header>
+
+    <!-- Mensajes de estado (accesibilidad + feedback) -->
+    <div id="status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Contenedor de frases -->
+    <section
+      id="quotes-container"
+      class="grid-3"
+      aria-live="polite"
+      aria-relevant="additions"
+      aria-busy="false"
+      aria-label="Listado de frases"
+    >
+      <!-- Se rellena con JavaScript -->
+    </section>
+
+    <div class="action-wrap" style="text-align:center; margin-top: 2rem;">
+      <button
+        id="more-quotes"
+        class="btn btn-primary"
+        type="button"
+        aria-controls="quotes-container"
+      >
+        <i class="fas fa-plus-circle" aria-hidden="true"></i>
+        Ver más frases
+      </button>
+    </div>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <p>Creado con amor, para ti · <span class="heart-icon" role="img" aria-label="corazón">💙</span></p>
+  </footer>
+
+  <script src="script.js" defer></script>
+
+  <!-- Hook: mantiene loadMoreQuotes() pero evita onclick y mejora UX -->
+  <script defer>
+    (function () {
+      const status = document.getElementById("status");
+      const container = document.getElementById("quotes-container");
+      const moreBtn = document.getElementById("more-quotes");
+
+      // Nav toggle accesible (si ya lo haces en script.js, no pasa nada)
+      const toggle = document.querySelector(".nav-toggle");
+      const menu = document.getElementById("nav-menu");
+      if (toggle && menu) {
+        toggle.addEventListener("click", () => {
+          const expanded = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!expanded));
+          menu.classList.toggle("open", !expanded);
+        });
+      }
+
+      // Cargar más frases
+      if (moreBtn && typeof window.loadMoreQuotes === "function") {
+        moreBtn.addEventListener("click", async () => {
+          if (!container) return;
+
+          container.setAttribute("aria-busy", "true");
+          moreBtn.disabled = true;
+
+          try {
+            const before = container.children.length;
+            const result = window.loadMoreQuotes();
+            // Por si loadMoreQuotes es async
+            if (result && typeof result.then === "function") await result;
+
+            const after = container.children.length;
+            if (status) status.textContent = after > before ? "Se han cargado nuevas frases." : "No hay más frases por ahora.";
+          } catch (e) {
+            if (status) status.textContent = "Hubo un error cargando frases.";
+          } finally {
+            container.setAttribute("aria-busy", "false");
+            moreBtn.disabled = false;
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

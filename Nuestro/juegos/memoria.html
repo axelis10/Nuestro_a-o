@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Memory | Nuestro Espacio 💙</title>
+  <meta name="description" content="Juego Memory en Nuestro Espacio. Encuentra todas las parejas y mezcla de nuevo cuando quieras." />
+  <meta name="theme-color" content="#0b5cff" />
+
+  <!-- Fonts (optimizado) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" referrerpolicy="no-referrer" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../style.css" />
+</head>
+
+<body class="game-page">
+  <!-- Skip link -->
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="navbar">
+    <nav class="container nav-wrapper" aria-label="Navegación de juegos">
+      <a class="brand" href="../Index.html" aria-label="Ir a Inicio">
+        <span class="brand-icon" role="img" aria-label="corazón">💙</span>
+        <span class="brand-text">Nuestro Espacio</span>
+      </a>
+
+      <!-- Toggle móvil (si tu CSS/JS lo soporta) -->
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+        aria-label="Abrir menú"
+      >
+        <i class="fas fa-bars" aria-hidden="true"></i>
+      </button>
+
+      <ul id="nav-menu" class="nav-menu">
+        <li><a href="../Index.html"><i class="fas fa-home" aria-hidden="true"></i> Inicio</a></li>
+        <li><a href="3_raya.html">Tic-Tac-Toe</a></li>
+        <li><a href="memoria.html" class="active" aria-current="page">Memory</a></li>
+        <li><a href="snake.html">Snake</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="contenido" class="container section" role="main">
+    <header class="section-title-wrap">
+      <h1>
+        <i class="fas fa-memory" aria-hidden="true"></i>
+        Memory
+      </h1>
+
+      <div class="status-badge" role="status" aria-live="polite" aria-atomic="true">
+        <p id="memory-status">Encuentra todas las parejas.</p>
+      </div>
+
+      <p id="memory-help" class="sr-only">
+        Usa Tab para moverte entre cartas. Pulsa Enter o Espacio para girar una carta.
+      </p>
+    </header>
+
+    <section class="game-area" aria-describedby="memory-help">
+      <div
+        id="memory-board"
+        class="memory-board"
+        role="grid"
+        aria-label="Tablero de juego de memoria"
+      >
+        <!-- El tablero se genera con JavaScript -->
+      </div>
+
+      <footer class="game-controls">
+        <button id="memory-reset" class="btn btn-primary" type="button">
+          <i class="fas fa-sync-alt" aria-hidden="true"></i>
+          Mezclar de nuevo
+        </button>
+      </footer>
+    </section>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <p>Diversión compartida · <span class="heart-icon" aria-hidden="true">💙</span></p>
+  </footer>
+
+  <script src="../script.js" defer></script>
+
+  <!-- Hook: mantiene resetMemory() pero evita onclick y mejora UX -->
+  <script defer>
+    (function () {
+      // Toggle menú (si tu CSS usa .open)
+      const toggle = document.querySelector(".nav-toggle");
+      const menu = document.getElementById("nav-menu");
+      if (toggle && menu) {
+        toggle.addEventListener("click", () => {
+          const expanded = toggle.getAttribute("aria-expanded") === "true";
+          toggle.setAttribute("aria-expanded", String(!expanded));
+          menu.classList.toggle("open", !expanded);
+        });
+      }
+
+      // Reset
+      const resetBtn = document.getElementById("memory-reset");
+      if (resetBtn && typeof window.resetMemory === "function") {
+        resetBtn.addEventListener("click", () => window.resetMemory());
+      }
+
+      // Accesibilidad teclado: Enter/Espacio = click en cartas (delegación)
+      const board = document.getElementById("memory-board");
+      if (board) {
+        board.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+
+          const target = e.target;
+          if (!target) return;
+
+          e.preventDefault();
+          if (typeof target.click === "function") target.click();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
